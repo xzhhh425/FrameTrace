@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#18191d" />
+    <meta name="description" content="帧探 FrameTrace · 离线逐帧比对原片和交付片，定位画面、切片与音频变化。" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="帧探" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>帧探 · FrameTrace</title>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <button class="brand" id="about" title="帧探 · 使用帮助与安装">
+        <svg
+          viewBox="0 0 28 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M10 4H3v20h6m9 0h7V4h-6M11 25 17 3" /></svg
+        >帧探
+      </button>
+      <span class="rule"></span>
+      <button id="project" class="flat" title="选择素材或重新打开示例">
+        <span id="project-name">越岭</span><i data-icon="ChevronDown"></i>
+      </button>
+      <span id="example">内置示例</span>
+      <div class="grow"></div>
+      <button id="install" class="flat" title="离线状态与安装">
+        <i data-icon="Download"></i><span id="offline">安装应用</span>
+      </button>
+      <button id="help" class="flat" title="使用说明与快捷键  ?"><i data-icon="Keyboard"></i></button>
+      <button id="copy" class="flat" title="复制结论  ⇧ ⌘ C" disabled>
+        <i data-icon="Copy"></i><span>复制结论</span>
+      </button>
+      <button id="export" title="导出报告  ⌘ E" disabled><i data-icon="Share"></i><span>导出报告</span></button>
+      <button id="new" class="primary" title="新建比对"><i data-icon="Plus"></i>新建<span>比对</span></button>
+    </header>
+    <main>
+      <section class="editor" aria-label="逐帧复核">
+        <div class="toolbar">
+          <div class="switch" id="views" aria-label="对照方式">
+            <button title="拖动划屏  1" data-mode="wipe" aria-pressed="true">
+              <i data-icon="PanelLeft"></i><span>划屏</span>
+            </button>
+            <button title="并排查看  2" data-mode="side"><i data-icon="Columns2"></i><span>并排</span></button>
+            <button title="画面差值 ×6  3" data-mode="diff"><i data-icon="Contrast"></i><span>差值</span></button>
+            <button title="全片累积差异  4" data-mode="heat"><i data-icon="Layers"></i><span>累积</span></button>
+          </div>
+          <div class="grow"></div>
+          <button id="align" title="只移动 A 的预览  T" hidden>
+            <i data-icon="ArrowLeftRight"></i><span></span>
+          </button>
+          <span class="rule"></span>
+          <button id="zoom" class="flat" title="切换缩放 · 双击放大，拖动画面">
+            <span>适应</span><i data-icon="ZoomIn"></i>
+          </button>
+          <button id="focus" class="flat" title="专注预览  F"><i data-icon="Maximize"></i></button>
+        </div>
+        <div class="viewer" id="viewer">
+          <div id="stage">
+            <canvas id="screen" aria-label="视频对比预览"></canvas>
+            <div id="split">
+              <span><i data-icon="ChevronsLeftRight"></i></span>
+            </div>
+            <input id="wipe" type="range" min="0" max="1000" value="500" aria-label="划屏分割位置" />
+            <div class="tag ta"><b class="a">A</b><span>基准片</span><code id="frame-a"></code></div>
+            <div class="tag tb"><b class="b">B</b><span>对照片</span><code id="frame-b"></code></div>
+            <div id="caption" hidden></div>
+            <div id="no-image" hidden></div>
+          </div>
+          <div id="splash">
+            <div class="loadbox">
+              <strong id="boot-stage">正在打开内置示例</strong><progress id="boot-progress" max="1"></progress>
+              <span id="boot-info">越岭 · 逐帧核验中</span
+              ><button id="boot-action" class="primary" hidden>选择本机文件</button>
+            </div>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="timing">
+            <button id="goto" class="flat" title="跳到时间或帧号  G">
+              <code id="now">00:00.000</code><span>/</span><code id="total">—</code>
+            </button>
+            <button id="mark" class="flat" title="标记当前帧  M"><i data-icon="Bookmark"></i></button>
+          </div>
+          <div class="cluster">
+            <button id="prev" title="上一处  ↑"><i data-icon="SkipBack"></i></button>
+            <button id="back" title="上一帧  ←"><i data-icon="ChevronLeft"></i></button>
+            <button id="play" class="primary" title="播放 / 暂停  空格"><i data-icon="Play"></i></button>
+            <button id="next" title="下一帧  →"><i data-icon="ChevronRight"></i></button>
+            <button id="forward" title="下一处  ↓"><i data-icon="SkipForward"></i></button>
+          </div>
+          <div class="options">
+            <button id="loop" class="flat" title="循环当前区间  R"><i data-icon="Repeat2"></i></button>
+            <button id="audio" class="flat" title="切换试听 A / B / 静音">
+              <i data-icon="VolumeX"></i><span></span>
+            </button>
+            <button id="speed" class="flat" title="调整播放速度">1×</button>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="keys">
+            <strong>时间轴</strong>
+            <span><i data-icon="Film"></i>画面</span>
+            <span><i data-icon="ChartNoAxesColumnIncreasing"></i>差异</span>
+            <span><i data-icon="AudioLines"></i>音频</span>
+          </div>
+          <div id="tracks">
+            <canvas id="strip" aria-hidden="true"></canvas>
+            <div id="needle"></div>
+            <input id="scrub" type="range" min="0" max="1" value="0" aria-label="逐帧时间轴" />
+          </div>
+        </div>
+      </section>
+      <aside aria-label="核验结果">
+        <div id="sources">
+          <button id="source-a" title="更换基准片">
+            <b class="a">A</b><span><strong>基准片</strong><small>—</small></span
+            ><i data-icon="FolderOpen"></i>
+          </button>
+          <button id="source-b" title="更换对照片或切片">
+            <b class="b">B</b><span><strong>对照片</strong><small>—</small></span
+            ><i data-icon="FolderOpen"></i>
+          </button>
+        </div>
+        <nav id="tabs" aria-label="结果分类">
+          <button data-tab="issues" aria-pressed="true">发现<em id="issue-count">0</em></button>
+          <button data-tab="cuts" hidden>切片<em id="cut-count"></em></button>
+          <button data-tab="media">媒体信息</button>
+          <button data-tab="marks">标记<em id="mark-count" hidden></em></button>
+        </nav>
+        <div id="panel"><div class="empty">正在本机核验</div></div>
+        <div id="tour-row" hidden>
+          <button id="tour"><i data-icon="ListVideo"></i><span>连看</span></button>
+        </div>
+        <div id="stats">
+          <div class="row">
+            <strong>同序帧 · 亮度 SSIM</strong
+            ><button class="flat" id="worst" title="定位最低值  W">
+              定位最低值<i data-icon="ArrowUpRight"></i>
+            </button>
+          </div>
+          <div class="numbers">
+            <span>当前<code id="score">—</code></span
+            ><span>均值<code id="mean">—</code></span
+            ><span>最低<code id="min">—</code></span>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="choose">
+      <div class="dialog-title">
+        <h2>新建比对</h2>
+        <button data-close title="关闭"><i data-icon="X"></i></button>
+      </div>
+      <p>选择本机 MP4、M4V 或 MOV 视频。素材留在当前设备，不会上传。</p>
+      <div class="pick" id="drop-a">
+        <button id="pick-a">
+          <b class="a">A</b><span><strong>选择基准片</strong><small>一份原片或合并成片</small></span
+          ><i data-icon="FileVideo"></i>
+        </button>
+        <input type="file" id="input-a" accept=".mp4,.m4v,.mov,video/mp4,video/quicktime" hidden />
+      </div>
+      <div class="pick" id="drop-b">
+        <button id="pick-b">
+          <b class="b">B</b><span><strong>选择对照片</strong><small>一份交付片，或多选切片</small></span
+          ><i data-icon="Files"></i>
+        </button>
+        <input type="file" id="input-b" multiple accept=".mp4,.m4v,.mov,video/mp4,video/quicktime" hidden />
+        <details hidden id="ordered">
+          <summary>查看切片顺序</summary>
+          <ol></ol>
+        </details>
+      </div>
+      <div class="row choose-tools">
+        <button id="folder" class="flat"><i data-icon="FolderOpen"></i>选择切片或交付目录</button>
+        <button id="swap" class="flat"><i data-icon="ArrowDownUp"></i>交换</button>
+        <input type="file" id="directory" webkitdirectory multiple hidden />
+      </div>
+      <div id="choices" hidden></div>
+      <p id="file-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="flat" id="demo"><i data-icon="Clapperboard"></i>打开示例</button
+        ><button class="primary" id="start" disabled><i data-icon="ScanLine"></i>开始核验</button>
+      </div>
+    </dialog>
+    <dialog id="progress">
+      <h2 id="phase">读取文件</h2>
+      <progress max="1" id="percent"></progress>
+      <div class="row"><span id="detail"></span><code id="pct">0%</code></div>
+      <div class="actions"><span>仅在本机处理</span><button id="cancel">取消</button></div>
+    </dialog>
+    <dialog id="report">
+      <div class="dialog-title">
+        <h2>导出核验报告</h2>
+        <button data-close title="关闭"><i data-icon="X"></i></button>
+      </div>
+      <p>压缩包内含离线交互报告、中文结论、逐帧 CSV、JSON 清单和 SHA-256 校验文件。</p>
+      <label class="check"><input type="checkbox" id="images" checked />附上对比截图与累积差异图</label>
+      <p>最多收录 24 个位置，优先保留首处发现和标记。报告包含文件名、摘要及标记，不含源视频和完整路径。</p>
+      <div class="actions" id="make-actions">
+        <button id="copy-report" class="flat"><i data-icon="Copy"></i>复制结论</button
+        ><button id="make" class="primary"><i data-icon="Package"></i>生成报告</button>
+      </div>
+      <div class="actions" id="save-actions" hidden>
+        <button id="share" hidden><i data-icon="Share"></i>分享</button
+        ><a class="button primary" id="download"><i data-icon="Download"></i>保存 ZIP</a>
+      </div>
+    </dialog>
+    <dialog id="editor">
+      <div class="dialog-title">
+        <h2 id="mark-title">标记当前帧</h2>
+        <button data-close title="关闭"><i data-icon="X"></i></button>
+      </div>
+      <textarea
+        id="note"
+        rows="4"
+        maxlength="500"
+        placeholder="写下需要复核的细节（可留空）"
+        aria-label="标记内容"
+      ></textarea>
+      <p>标记保留在本次比对中，导出报告即可一起保存。</p>
+      <div class="actions">
+        <button class="flat danger" id="delete-mark">删除标记</button
+        ><button class="primary" id="save-mark">保存标记</button>
+      </div>
+    </dialog>
+    <dialog id="jump">
+      <div class="dialog-title">
+        <h2>跳转到指定位置</h2>
+        <button data-close title="关闭"><i data-icon="X"></i></button>
+      </div>
+      <p id="range"></p>
+      <input id="position" type="text" placeholder="输入帧号或 00:05.667" aria-label="帧号或时间" />
+      <p class="error" id="jump-error" hidden></p>
+      <div class="actions"><span>从第 1 帧起算</span><button id="seek" class="primary">跳转</button></div>
+    </dialog>
+    <dialog id="guide">
+      <div class="dialog-title">
+        <h2>帧探 · FrameTrace <small id="version"></small></h2>
+        <button data-close title="关闭"><i data-icon="X"></i></button>
+      </div>
+      <section id="steps">
+        <h3>安装到这台设备</h3>
+        <p id="status"></p>
+        <button class="primary" id="prompt" hidden><i data-icon="Download"></i>安装帧探</button>
+        <p id="manual">
+          iPhone、iPad 请用 Safari 打开，在分享菜单选择「添加到主屏幕」。Android 或桌面端可在 Chrome、Edge
+          菜单中选择「安装应用」或「添加到主屏幕」。首次安装后联网打开一次，等待「离线就绪」。
+        </p>
+      </section>
+      <h3>先看哪一帧</h3>
+      <p>
+        点选发现卡片查看疑点。左右拖动画面检查边缘，按「试对齐」只移动 A，观察亮度 SSIM
+        变化。红黄区域代表累积差异较大。音频轨上方为 A，下方为 B，点击扬声器切换试听。
+      </p>
+      <h3>快捷键</h3>
+      <div class="shortcuts">
+        <kbd>空格</kbd>播放 / 暂停 <kbd>← →</kbd>逐帧 <kbd>↑ ↓</kbd>上 / 下一处 <kbd>G</kbd>跳转
+        <kbd>1–4</kbd>切换视图 <kbd>T</kbd>试对齐 <kbd>A / B</kbd>按住单看 <kbd>W</kbd>最低值 <kbd>M</kbd>标记
+        <kbd>P</kbd>连看 <kbd>R</kbd>循环 <kbd>F</kbd>专注
+      </div>
+      <details>
+        <summary>核验口径与边界</summary>
+        <p id="method"></p>
+      </details>
+      <p>
+        素材在本机处理，不上传，不写入离线缓存。离开页面前请导出要保留的标记。<a
+          href="./licenses.txt"
+          target="_blank"
+          rel="noopener"
+          >第三方许可</a
+        >
+      </p>
+    </dialog>
+    <dialog id="message">
+      <div class="dialog-title">
+        <h2 id="message-title"></h2>
+        <button data-close title="关闭"><i data-icon="X"></i></button>
+      </div>
+      <p id="message-body"></p>
+      <textarea rows="6" id="clipboard" readonly hidden aria-label="复制内容"></textarea>
+      <div class="actions"><button class="primary" data-close>知道了</button></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>帧探需要浏览器启用 JavaScript 和 WebAssembly。</noscript>
+  </body>
+</html>
