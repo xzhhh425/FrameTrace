@@ -1,6 +1,6 @@
 {
   "name": "frametrace-client",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "帧探 · 本地视频核验",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "check": "tsc --noEmit",
     "build": "node tools/build.mjs",
     "preview": "node tools/serve.mjs",
-    "test": "npm run check && npm run build && playwright test",
+    "test": "npm run check && npm run build && node --test test/pixels.test.mjs && playwright test",
     "desktop": "node tools/desktop.mjs"
   },
   "dependencies": {

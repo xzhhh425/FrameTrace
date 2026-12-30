@@ -2,7 +2,7 @@
 # Assemble a local distribution and test the unzipped application and CLI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-archive="${1:-FrameTrace-1.1.0-macOS-universal.zip}"
+archive="${1:-FrameTrace-1.1.1-macOS-universal.zip}"
 if [[ -e "$archive" || -L "$archive" ]]; then
   echo "目标已存在，请换一个新的压缩包文件名。" >&2
   exit 1

@@ -12,9 +12,9 @@
 
 | 设备 | 入口 | 使用方法 |
 | --- | --- | --- |
-| macOS 14+ | [通用 ZIP](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.0/FrameTrace-1.1.0-macOS-universal.zip) | 原生 Mac 应用，支持 Apple 芯片和 Intel。解压后把「帧探.app」拖入「应用程序」。另附命令行和示例报告 |
-| Windows | [x64 安装包](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.0/FrameTrace-1.1.0-Windows-x64.exe) · [ARM64 安装包](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.0/FrameTrace-1.1.0-Windows-arm64.exe) | 双击 EXE，为当前用户安装。可从开始菜单启动 |
-| Debian / Ubuntu | [x64 DEB](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.0/FrameTrace-1.1.0-Linux-x64.deb) · [ARM64 DEB](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.0/FrameTrace-1.1.0-Linux-arm64.deb) | 在软件安装器中打开，或在下载目录执行 `sudo apt install ./FrameTrace-1.1.0-Linux-x64.deb`。ARM64 请换用对应文件名 |
+| macOS 14+ | [通用 ZIP](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.1/FrameTrace-1.1.1-macOS-universal.zip) | 原生 Mac 应用，支持 Apple 芯片和 Intel。解压后把「帧探.app」拖入「应用程序」。另附命令行和示例报告 |
+| Windows | [x64 安装包](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.1/FrameTrace-1.1.1-Windows-x64.exe) · [ARM64 安装包](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.1/FrameTrace-1.1.1-Windows-arm64.exe) | 双击 EXE，为当前用户安装。可从开始菜单启动 |
+| Debian / Ubuntu | [x64 DEB](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.1/FrameTrace-1.1.1-Linux-x64.deb) · [ARM64 DEB](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.1/FrameTrace-1.1.1-Linux-arm64.deb) | 在软件安装器中打开，或在下载目录执行 `sudo apt install ./FrameTrace-1.1.1-Linux-x64.deb`。ARM64 请换用对应文件名 |
 | iPhone / iPad | [用 Safari 打开](https://xzhhh425.github.io/FrameTrace/) | 点分享，选「添加到主屏幕」。如有「作为 Web App 打开」选项，请开启 |
 | Android 手机 / 平板 | [用 Chrome 打开](https://xzhhh425.github.io/FrameTrace/) | 点顶部「安装」或浏览器菜单里的「安装应用」或「添加到主屏幕」 |
 | 其他桌面系统 | [安装网页应用](https://xzhhh425.github.io/FrameTrace/) | 在支持 WebCodecs 的新版 Chrome 或 Edge 中打开，也可直接使用网页版 |
@@ -23,7 +23,9 @@
 
 扫码在手机或平板上打开。安装网页应用后，首次从图标启动时请保持联网，点顶部的盾牌确认「离线就绪」。应用和示例合计约 10 MB。离线时仍能选择新视频、核验、标记并导出。清除站点数据或设备回收缓存后需要重新联网加载。
 
-桌面安装包自带应用与示例，运行时无需联网或安装 FFmpeg。Linux 可能需要先由包管理器安装系统依赖。Mac 版采用本地签名，未经过 Apple 公证。Windows 版未进行代码签名。系统可能显示来源提示，请从本仓库的 [发布页](https://github.com/xzhhh425/FrameTrace/releases/tag/v1.1.0) 下载并核对 [SHA-256 清单](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.0/SHA256SUMS)。
+**从 1.1.0 升级网页应用**　如果 Android 上出现 RGBX 提示，请联网打开一次，等新版本缓存完成，关闭所有帧探页面和独立应用，稍等几秒再打开。在帮助中确认版本为 1.1.1。
+
+桌面安装包自带应用与示例，运行时无需联网或安装 FFmpeg。Linux 可能需要先由包管理器安装系统依赖。Mac 版采用本地签名，未经过 Apple 公证。Windows 版未进行代码签名。系统可能显示来源提示，请从本仓库的 [发布页](https://github.com/xzhhh425/FrameTrace/releases/tag/v1.1.1) 下载并核对 [SHA-256 清单](https://github.com/xzhhh425/FrameTrace/releases/download/v1.1.1/SHA256SUMS)。
 
 <details>
 <summary>查看手机、平板和桌面客户端</summary>
@@ -113,7 +115,7 @@
 
 - 支持本机相应解码器可读取的 MP4、M4V、MOV，优先使用每类首条启用轨，没有启用轨时取首轨。原生 Mac 版对含完整参数集的部分 `hev1` 文件提供只读兼容视图。原文件及其摘要不变。未检测的其他轨道、字幕、附件和 DRM 文件不在结论范围内。
 - 按显示顺序对照，首个有效视频帧从零秒起算。切片按各自视频显示时长累加，保留每片相对源文件的时间戳。跳过容器空编辑区间产生的填充图。帧数不同保留未匹配的尾部，不复制短片尾帧。
-- 同解码尺寸下按解码方向比较 8 位 YUV 4:2:0 的可见像素。Mac 原生版使用视频范围，跨端版使用解码器提供的范围，支持 I420、NV12 和降至 8 位比较的 I420P10。亮度 SSIM 使用不重叠的 8×8 块，边缘按实际像素数加权。PSNR 使用 255 峰值。同序指标不随预览校正改变。**不能据此判断 10 位/HDR 源是否无损**。文件级相同另看 SHA-256。
+- 同解码尺寸下按解码方向比较 8 位 YUV 4:2:0 的可见像素。Mac 原生版使用视频范围，网页、Windows、Linux 版直接读取 I420 和 NV12，I420P10 降至 8 位比较。部分设备（如 Android Chromium）会先通过画布输出 RGBX、BGRX、RGBA 或 BGRA。此时按 BT.709 视频范围换算亮度，色度取每组 2×2 可见像素的平均值，忽略透明度。报告保留解码器输出的像素格式，跨设备的像素分数可能略有不同。亮度 SSIM 使用不重叠的 8×8 块，边缘按实际像素数加权。PSNR 使用 255 峰值。同序指标不随预览校正改变。**不能据此判断 10 位/HDR 源是否无损**。文件级相同另看 SHA-256。
 - 错位推断通过 24×16 亮度缩略图搜索前后 12 帧。偏移量为正说明 B 更接近 A 后面的帧。CSV 中的 0 表示没有确认非零偏移。静态片段、快速变速、重构剪辑或更大错位可能无法可靠定位。暂停画面和转场也可能是有意安排。
 - 亮度 SSIM 低于 0.88、亮度平均绝对差大于 10 或色度平均绝对差大于 7，会触发画面变化提示。相邻提示合并，已归入错位或停顿的帧不重复计算。差值预览对 RGB 绝对差放大 6 倍。累积图按 8×8 块平均亮度绝对差着色，每组独立归一。
 - 音频包摘要按系统解复用后的载荷顺序拼接计算，不包括时间戳。所有切片都有音轨才给出整组的 `audioPacketCount` 和 `audioPacketPayloadSha256`。包数与载荷相同，仍可能有剪辑、播放时序或解码采样差异。JSON 中 `declaredEndPts` 为轨道声明的终点，`endPts` 为本机解码采样的终点。

@@ -7,6 +7,7 @@ interface Kernel {
   __heap_base: WebAssembly.Global
   ft_measure(w: number, h: number, a: number, b: number, u: number, v: number, heat: number, scores: number): void
   ft_planar(uv: number, dest: number, pixels: number): void
+  ft_rgb420(w: number, h: number, src: number, bgr: number, dest: number): void
   ft_reduce10(src: number, dest: number, length: number): void
   ft_thumbnail(w: number, h: number, src: number, out: number): void
 }
@@ -42,15 +43,38 @@ export class Pixels {
   }
   async read(sample: VideoSample): Promise<Planes> {
     const { width, height } = sample.visibleRect
+    const y = this.cursor
+    const pixels = width * height
+    const plane = Math.ceil(width / 2) * Math.ceil(height / 2)
     const format = sample.format
-    if (format !== 'NV12' && format !== 'I420' && format !== 'I420P10') {
+    let uv = y + pixels
+    if (format === 'RGBX' || format === 'BGRX' || format === 'RGBA' || format === 'BGRA') {
+      // The next picture can reuse the packed buffer as soon as conversion finishes.
+      this.cursor = align(uv + plane * 2)
+      this.reserve(this.cursor + pixels * 4)
+      const [layout] = await sample.copyTo(new Uint8Array(wasm.memory.buffer, this.cursor, pixels * 4))
+      if (layout.offset !== 0 || layout.stride !== width * 4)
+        throw new Error('当前设备无法输出连续的 RGB 像素。')
+      wasm.ft_rgb420(width, height, this.cursor, format.startsWith('B') ? 1 : 0, y)
+    } else if (format === 'NV12' || format === 'I420' || format === 'I420P10') {
+      uv = await this.read420(sample, format, pixels, plane)
+    } else {
       throw new Error(
         '当前解码器输出 ' + (format ?? '不可读取的像素格式') + '，请使用 4:2:0 的 H.264 或 HEVC 视频。',
       )
     }
+    wasm.ft_thumbnail(width, height, y, preview)
+    const signature = new Uint8Array(wasm.memory.buffer, preview, 384).slice()
+    return { y, uv, width, height, signature }
+  }
+  private async read420(
+    sample: VideoSample,
+    format: 'NV12' | 'I420' | 'I420P10',
+    pixels: number,
+    plane: number,
+  ) {
     const y = this.cursor
-    const pixels = width * height
-    const plane = Math.ceil(width / 2) * Math.ceil(height / 2)
+    const { width } = sample.visibleRect
     const size = sample.allocationSize()
     const depth = format === 'I420P10' ? 2 : 1
     if (size !== (pixels + plane * 2) * depth) throw new Error('解码器返回的画面布局与可见尺寸不一致。')
@@ -63,9 +87,7 @@ export class Pixels {
     }
     if (depth === 2) wasm.ft_reduce10(y, y, pixels + plane * 2)
     if (format === 'NV12') wasm.ft_planar(y + pixels, tmp, plane)
-    wasm.ft_thumbnail(width, height, y, preview)
-    const signature = new Uint8Array(wasm.memory.buffer, preview, 384).slice()
-    return { y, uv: format === 'NV12' ? tmp : y + pixels, width, height, signature }
+    return format === 'NV12' ? tmp : y + pixels
   }
   compare(a?: Planes, b?: Planes, accumulate = false): Metric | null {
     if (!a || !b || a.width !== b.width || a.height !== b.height) return null

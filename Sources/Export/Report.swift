@@ -3,7 +3,7 @@ import CryptoKit
 import Foundation
 
 enum Product {
-    static let version = "1.1.0"
+    static let version = "1.1.1"
     static var resources: URL {
         if let root = Bundle.main.resourceURL, Bundle.main.bundleURL.pathExtension == "app" { return root }
         return URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Resources")
