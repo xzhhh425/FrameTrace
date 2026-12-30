@@ -1,7 +1,7 @@
 // Project-relative paths work at /FrameTrace/ as well as a custom subdirectory.
 const root = self.registration.scope
 const prefix = 'frametrace:' + root + ':'
-const cacheName = prefix + 'c045b7ffff3a6a64'
+const cacheName = prefix + '1698f58bcddac7b8'
 const assets = ["app.js","app.webmanifest","apple-touch-icon.png","demo-a.mp4","demo-b.mp4","icon-192.png","icon-512.png","index.html","licenses.txt","poster.jpg","style.css","worker.js"].map((name) => new URL(name, root).href)
 self.addEventListener('install', (event) => {
   event.waitUntil(

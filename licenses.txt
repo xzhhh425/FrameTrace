@@ -1,4 +1,4 @@
-FrameTrace 1.1.0 · Third-party software
+FrameTrace 1.1.1 · Third-party software
 
 
 @noble/hashes 2.5.1
