@@ -1,0 +1,15 @@
+.build/
+dist/
+*.app/
+.DS_Store
+*.dSYM/
+node_modules/
+*.zip
+*.zip.sha256
+*.tar.gz
+*.deb
+*.exe
+*.AppImage
+*.profraw
+playwright-report/
+test-results/
